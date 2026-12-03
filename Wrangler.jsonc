@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bold-nigh3e6aoguzyetgin38",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "./",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [
+    {
+      "binding": "Kv",
+      "id": "90f9351975bd43fd8a1153be797ca32d"
+    }
+  ]
+}
