@@ -55,20 +55,57 @@ button{width:100%;padding:14px;margin-top:15px;border:0;border-radius:8px;backgr
 </div>
 
 <script>
-function saveInfo(){
-const info={
-name:document.getElementById('name').value,
-address:document.getElementById('address').value,
-phone:document.getElementById('phone').value,
-hours:document.getElementById('hours').value
-};
-localStorage.setItem('businessInfo',JSON.stringify(info));
-alert('Bilgiler bu cihazda kaydedildi.');
+async function loadData() {
+  try {
+    const response = await fetch("/api/data");
+    if (!response.ok) return;
+
+    const data = await response.json();
+
+    for (const key in data) {
+      const field = document.getElementById(key);
+      if (field) field.value = data[key] || "";
+    }
+  } catch (error) {
+    console.log("Bilgiler yüklenemedi.");
+  }
 }
-function saveServices(){
-localStorage.setItem('businessServices',document.getElementById('services').value);
-alert('Hizmetler bu cihazda kaydedildi.');
+
+async function saveData() {
+  const password = prompt("Yönetici şifrenizi girin");
+  if (!password) return;
+
+  const data = {
+    name: document.getElementById("name").value,
+    address: document.getElementById("address").value,
+    phone: document.getElementById("phone").value,
+    hours: document.getElementById("hours").value,
+    services: document.getElementById("services").value,
+    facebook: document.getElementById("facebook").value,
+    instagram: document.getElementById("instagram").value
+  };
+
+  try {
+    const response = await fetch("/api/data", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Admin-Password": password
+      },
+      body: JSON.stringify(data)
+    });
+
+    if (response.ok) {
+      alert("Bilgiler başarıyla kaydedildi!");
+    } else {
+      alert("Şifre veya bağlantı hatası!");
+    }
+  } catch (error) {
+    alert("Sunucuya bağlanılamadı.");
+  }
 }
+
+loadData();
 </script>
 </body>
 </html>
