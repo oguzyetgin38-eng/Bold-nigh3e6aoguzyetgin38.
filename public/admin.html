@@ -138,7 +138,7 @@ async function saveData(){
   const errorText = await response.text();
   throw new Error("Hata kodu: " + response.status + " - " + errorText);
 }
-    }
+    
 
     status.textContent="Başarıyla kaydedildi!";
   }catch(error){
