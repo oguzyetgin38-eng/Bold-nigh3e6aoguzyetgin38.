@@ -135,7 +135,9 @@ async function saveData(){
     });
 
     if(!response.ok){
-      throw new Error("Kaydetme başarısız. Şifre veya bağlantıyı kontrol et.");
+  const errorText = await response.text();
+  throw new Error("Hata kodu: " + response.status + " - " + errorText);
+}
     }
 
     status.textContent="Başarıyla kaydedildi!";
