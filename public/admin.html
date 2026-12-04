@@ -89,7 +89,10 @@ async function loadData(){
 
   try{
     const response=await fetch("/api/data");
-    if(!response.ok) throw new Error("Yükleme başarısız");
+    if(!response.ok){
+  const errorText = await response.text();
+  throw new Error("Hata kodu: " + response.status + " - " + errorText);
+    }
 
     const data=await response.json();
 
