@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pınarbaşı Oto Detailing - Yönetim</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:#111;color:#fff;font-family:Arial,sans-serif}
+.container{max-width:600px;margin:auto}
+h1{color:#d6ad60;text-align:center;font-size:25px}
+p{color:#bbb;text-align:center}
+.card{background:#202020;padding:18px;border-radius:12px;margin:15px 0}
+label{display:block;margin:14px 0 6px;color:#e4c27c}
+input,textarea{width:100%;padding:12px;border:1px solid #555;border-radius:7px;background:#333;color:white;font-size:16px}
+textarea{min-height:90px}
+button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:8px;background:#c49a50;color:#111;font-size:16px;font-weight:bold}
+#status{padding:12px;text-align:center;color:#e4c27c}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>PINARBAŞI OTO DETAILING</h1>
+<p>İşletme Yönetim Paneli</p>
+
+<div class="card">
+<label>Yönetici Şifresi</label>
+<input type="password" id="password" placeholder="Yönetici şifresi">
+</div>
+
+<div class="card">
+<h3>İşletme Bilgileri</h3>
+
+<label>İşletme Adı</label>
+<input id="name" value="Pınarbaşı Oto Detailing">
+
+<label>Adres</label>
+<input id="address" value="Melikgazi / Serkent - Kayseri">
+
+<label>Telefon</label>
+<input id="phone" value="0553 057 72 54">
+
+<label>Çalışma Saatleri</label>
+<input id="hours" value="Her gün 09:00 - 19:00">
+
+<label>Facebook Linki</label>
+<input id="facebook">
+
+<label>Instagram Linki</label>
+<input id="instagram">
+
+</div>
+
+<div class="card">
+<h3>Hizmetler</h3>
+<p>Her hizmeti ayrı satıra yaz.</p>
+<textarea id="services">Oto Yıkama
+Pasta Cila
+Boya Koruma
+Seramik Kaplama
+Vakumlu Detaylı İç Temizlik
+Airbrush Rötuş
+Güneş Yanığı Onarımı</textarea>
+</div>
+
+<div class="card">
+<h3>Fotoğraf Bağlantıları</h3>
+<p>Fotoğraf adreslerini şimdilik ayrı satırlara yazabilirsin.</p>
+<textarea id="photos" placeholder="Fotoğraf URL adresleri"></textarea>
+</div>
+
+<div class="card">
+<button onclick="loadData()">Bilgileri Yükle</button>
+<button onclick="saveData()">Değişiklikleri Kaydet</button>
+<div id="status">Yönetim paneli hazır.</div>
+</div>
+</div>
+
+<script>
+const fields = [
+"name","address","phone","hours",
+"facebook","instagram","services","photos"
+];
+
+async function loadData(){
+  const status=document.getElementById("status");
+  status.textContent="Bilgiler yükleniyor...";
+
+  try{
+    const response=await fetch("/api/data");
+    if(!response.ok) throw new Error("Yükleme başarısız");
+
+    const data=await response.json();
+
+    fields.forEach(key=>{
+      if(data[key] !== undefined){
+        document.getElementById(key).value=data[key];
+      }
+    });
+
+    status.textContent="Bilgiler yüklendi.";
+  }catch(error){
+    status.textContent="Bilgiler yüklenemedi.";
+  }
+}
+
+async function saveData(){
+  const status=document.getElementById("status");
+  const password=document.getElementById("password").value;
+
+  if(!password){
+    status.textContent="Önce yönetici şifresini gir.";
+    return;
+  }
+
+  const data={};
+  fields.forEach(key=>{
+    data[key]=document.getElementById(key).value;
+  });
+
+  status.textContent="Kaydediliyor...";
+
+  try{
+    const response=await fetch("/api/data",{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "X-Admin-Password":password
+      },
+      body:JSON.stringify(data)
+    });
+
+    if(!response.ok){
+      throw new Error("Kaydetme başarısız. Şifre veya bağlantıyı kontrol et.");
+    }
+
+    status.textContent="Başarıyla kaydedildi!";
+  }catch(error){
+    status.textContent=error.message;
+  }
+}
+
+loadData();
+</script>
+</body>
+</html>
