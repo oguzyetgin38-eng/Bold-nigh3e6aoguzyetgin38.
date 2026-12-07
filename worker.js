@@ -52,7 +52,7 @@ export default {
       }
 
       if (
-        !env.BULUT_ADI ||
+        !env.CLOUDINARY_CLOUD_NAME
         !env.CLOUDINARY_API_KEY ||
         !env.CLOUDINARY_API_SECRET
       ) {
@@ -92,7 +92,7 @@ export default {
           .join("");
 
         return Response.json({
-          cloud_name: env.BULUT_ADI,
+          cloud_name: env.CLOUDINARY_CLOUD_NAME,
           api_key: env.CLOUDINARY_API_KEY,
           timestamp,
           folder,
