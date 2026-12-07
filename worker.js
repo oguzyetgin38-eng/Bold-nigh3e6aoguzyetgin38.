@@ -71,19 +71,10 @@ export default {
 
         const encoder = new TextEncoder();
 
-        const key = await crypto.subtle.importKey(
-          "raw",
-          encoder.encode(env.CLOUDINARY_API_SECRET),
-          { name: "HMAC", hash: "SHA-1" },
-          false,
-          ["sign"]
-        );
-
-        const signatureBuffer = await crypto.subtle.sign(
-          "HMAC",
-          key,
-          encoder.encode(params)
-        );
+        const signatureBuffer = await crypto.subtle.digest(
+  "SHA-1",
+  encoder.encode(params + env.CLOUDINARY_API_SECRET)
+);
 
         const signature = Array.from(
           new Uint8Array(signatureBuffer)
