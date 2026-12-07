@@ -1,8 +1,12 @@
+
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "bold-nigh3e6aoguzyetgin38",
   "main": "worker.js",
   "compatibility_date": "2026-12-03",
+  "vars": {
+    "CLOUDINARY_CLOUD_NAME": "cglosbgh"
+  },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
