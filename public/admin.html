@@ -3,26 +3,33 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pınarbaşı Oto Detailing - Yönetim</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:18px;background:#111;color:#fff;font-family:Arial,sans-serif}
-.container{max-width:600px;margin:auto}
-h1{color:#d6ad60;text-align:center;font-size:25px}
-p{color:#bbb;text-align:center}
+body{margin:0;padding:16px;background:#111;color:#fff;font-family:Arial,sans-serif}
+.container{max-width:650px;margin:auto}
+h1{color:#d6ad60;text-align:center;font-size:24px}
+p{color:#bbb}
 .card{background:#202020;padding:18px;border-radius:12px;margin:15px 0}
 label{display:block;margin:14px 0 6px;color:#e4c27c}
 input,textarea{width:100%;padding:12px;border:1px solid #555;border-radius:7px;background:#333;color:white;font-size:16px}
 textarea{min-height:90px}
-button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:8px;background:#c49a50;color:#111;font-size:16px;font-weight:bold}
-#status{padding:12px;text-align:center;color:#e4c27c}
+button{width:100%;padding:13px;margin-top:10px;border:0;border-radius:8px;background:#c49a50;color:#111;font-size:15px;font-weight:bold}
+.media-card{background:#292929;padding:13px;border-radius:9px;margin:12px 0}
+.media-item{background:#333;padding:9px;margin-top:10px;border-radius:8px;overflow-wrap:anywhere}
+.media-item img,.media-item video{width:100%;max-height:240px;object-fit:contain;border-radius:6px}
+.delete{background:#9d3030;color:white}
+.upload{background:#d6ad60}
+#status{padding:12px;text-align:center;color:#e4c27c;overflow-wrap:anywhere}
+.small{font-size:12px;color:#aaa}
 </style>
 </head>
 <body>
 <div class="container">
+
 <h1>PINARBAŞI OTO DETAILING</h1>
-<p>İşletme Yönetim Paneli</p>
+<p style="text-align:center">İşletme Yönetim Paneli</p>
 
 <div class="card">
 <label>Yönetici Şifresi</label>
@@ -49,7 +56,6 @@ button{width:100%;padding:14px;margin-top:12px;border:0;border-radius:8px;backgr
 
 <label>Instagram Linki</label>
 <input id="instagram">
-
 </div>
 
 <div class="card">
@@ -65,9 +71,14 @@ Güneş Yanığı Onarımı</textarea>
 </div>
 
 <div class="card">
-<h3>Fotoğraf Bağlantıları</h3>
-<p>Fotoğraf adreslerini şimdilik ayrı satırlara yazabilirsin.</p>
-<textarea id="photos" placeholder="Fotoğraf URL adresleri"></textarea>
+<h3>Hizmet Fotoğraf ve Videoları</h3>
+<p>Her hizmetin fotoğraf ve videolarını ayrı ayrı ekleyebilirsin.</p>
+<div id="mediaSections"></div>
+</div>
+
+<div class="card">
+<h3>Eski Fotoğraf Bağlantıları</h3>
+<textarea id="photos" placeholder="Eski fotoğraf URL adresleri"></textarea>
 </div>
 
 <div class="card">
@@ -75,6 +86,7 @@ Güneş Yanığı Onarımı</textarea>
 <button onclick="saveData()">Değişiklikleri Kaydet</button>
 <div id="status">Yönetim paneli hazır.</div>
 </div>
+
 </div>
 
 <script>
@@ -83,46 +95,143 @@ const fields = [
 "facebook","instagram","services","photos"
 ];
 
+const categories = [
+{id:"oto-yikama",name:"Oto Yıkama"},
+{id:"pasta-cila",name:"Pasta Cila"},
+{id:"boya-koruma",name:"Boya Koruma"},
+{id:"seramik-kaplama",name:"Seramik Kaplama"},
+{id:"ic-temizlik",name:"Vakumlu Detaylı İç Temizlik"},
+{id:"airbrush-rotus",name:"Airbrush Rötuş"},
+{id:"gunes-yanigi",name:"Güneş Yanığı Onarımı"}
+];
+
+let media = {};
+
+function status(message){
+  document.getElementById("status").textContent=message;
+}
+
+function renderSections(){
+  const container=document.getElementById("mediaSections");
+  container.innerHTML="";
+
+  categories.forEach(category=>{
+    const card=document.createElement("div");
+    card.className="media-card";
+
+    const title=document.createElement("h3");
+    title.textContent=category.name;
+    card.appendChild(title);
+
+    const input=document.createElement("input");
+    input.type="file";
+    input.accept="image/*,video/*";
+    input.multiple=true;
+    input.id="file-"+category.id;
+    input.style.display="none";
+    card.appendChild(input);
+
+    const button=document.createElement("button");
+    button.className="upload";
+    button.textContent="Fotoğraf / Video Ekle";
+    button.onclick=()=>input.click();
+    card.appendChild(button);
+
+    input.onchange=()=>uploadFiles(category.id,input);
+
+    const gallery=document.createElement("div");
+    gallery.id="gallery-"+category.id;
+    card.appendChild(gallery);
+
+    container.appendChild(card);
+  });
+
+  renderMedia();
+}
+
+function renderMedia(){
+  categories.forEach(category=>{
+    const gallery=document.getElementById("gallery-"+category.id);
+    if(!gallery)return;
+
+    gallery.innerHTML="";
+
+    (media[category.id]||[]).forEach((item,index)=>{
+      const box=document.createElement("div");
+      box.className="media-item";
+
+      if(item.type==="video"){
+        const video=document.createElement("video");
+        video.src=item.url;
+        video.controls=true;
+        box.appendChild(video);
+      }else{
+        const img=document.createElement("img");
+        img.src=item.url;
+        img.alt=category.name;
+        box.appendChild(img);
+      }
+
+      const info=document.createElement("p");
+      info.className="small";
+      info.textContent=item.type==="video"?"Video":"Fotoğraf";
+      box.appendChild(info);
+
+      const del=document.createElement("button");
+      del.className="delete";
+      del.textContent="Galeriden Kaldır";
+      del.onclick=()=>removeMedia(category.id,index);
+      box.appendChild(del);
+
+      gallery.appendChild(box);
+    });
+  });
+}
+
 async function loadData(){
-  const status=document.getElementById("status");
-  status.textContent="Bilgiler yükleniyor...";
+  status("Bilgiler yükleniyor...");
 
   try{
     const response=await fetch("/api/data");
-    if(!response.ok){
-  const errorText = await response.text();
-  throw new Error("Hata kodu: " + response.status + " - " + errorText);
-    }
+    if(!response.ok)throw new Error("Veriler yüklenemedi.");
 
     const data=await response.json();
 
     fields.forEach(key=>{
-      if(data[key] !== undefined){
+      if(data[key]!==undefined){
         document.getElementById(key).value=data[key];
       }
     });
 
-    status.textContent="Bilgiler yüklendi.";
+    media=data.media||{};
+    renderMedia();
+    status("Bilgiler yüklendi.");
+
   }catch(error){
-    status.textContent="Bilgiler yüklenemedi.";
+    status(error.message);
   }
 }
 
-async function saveData(){
-  const status=document.getElementById("status");
-  const password=document.getElementById("password").value;
-
-  if(!password){
-    status.textContent="Önce yönetici şifresini gir.";
-    return;
-  }
-
+function getData(){
   const data={};
+
   fields.forEach(key=>{
     data[key]=document.getElementById(key).value;
   });
 
-  status.textContent="Kaydediliyor...";
+  data.media=media;
+  return data;
+}
+
+async function saveData(){
+  const password=document.getElementById("password").value;
+
+  if(!password){
+    status("Önce yönetici şifresini gir.");
+    return false;
+  }
+
+  status("Kaydediliyor...");
 
   try{
     const response=await fetch("/api/data",{
@@ -131,21 +240,127 @@ async function saveData(){
         "Content-Type":"application/json",
         "X-Admin-Password":password
       },
-      body:JSON.stringify(data)
+      body:JSON.stringify(getData())
     });
 
     if(!response.ok){
-  const errorText = await response.text();
-  throw new Error("Hata kodu: " + response.status + " - " + errorText);
-}
-    
+      throw new Error("Kaydetme başarısız: "+response.status);
+    }
 
-    status.textContent="Başarıyla kaydedildi!";
+    status("Başarıyla kaydedildi!");
+    return true;
+
   }catch(error){
-    status.textContent=error.message;
+    status(error.message);
+    return false;
   }
 }
 
+async function uploadFiles(categoryId,input){
+  const files=Array.from(input.files||[]);
+  if(!files.length)return;
+
+  const password=document.getElementById("password").value;
+
+  if(!password){
+    status("Önce yönetici şifresini gir.");
+    input.value="";
+    return;
+  }
+
+  if(!media[categoryId])media[categoryId]=[];
+
+  for(let i=0;i<files.length;i++){
+    const file=files[i];
+
+    if(!file.type.startsWith("image/")&&
+       !file.type.startsWith("video/")){
+      status("Sadece fotoğraf veya video seçebilirsin.");
+      continue;
+    }
+
+    try{
+      status("Yükleme hazırlanıyor: "+file.name);
+
+      const signResponse=await fetch("/api/cloudinary-sign",{
+        method:"POST",
+        headers:{"X-Admin-Password":password}
+      });
+
+      if(!signResponse.ok){
+        throw new Error("Cloudinary bağlantısı başarısız: "+signResponse.status);
+      }
+
+      const sign=await signResponse.json();
+
+      const formData=new FormData();
+      formData.append("file",file);
+      formData.append("api_key",sign.api_key);
+      formData.append("timestamp",sign.timestamp);
+      formData.append("folder",sign.folder);
+      formData.append("signature",sign.signature);
+
+      status("Cloudinary'ye yükleniyor: "+file.name);
+
+      const uploadResponse=await fetch(
+        "https://api.cloudinary.com/v1_1/"+
+        encodeURIComponent(sign.cloud_name)+
+        "/auto/upload",
+        {
+          method:"POST",
+          body:formData
+        }
+      );
+
+      const result=await uploadResponse.json();
+
+      if(!uploadResponse.ok){
+        throw new Error(result.error?.message||"Medya yüklenemedi.");
+      }
+
+      media[categoryId].push({
+        url:result.secure_url,
+        public_id:result.public_id,
+        type:file.type.startsWith("video/")?"video":"image"
+      });
+
+      renderMedia();
+
+      status("Yüklendi, kaydediliyor...");
+
+      const saved=await saveData();
+
+      if(!saved){
+        status("Yüklendi fakat site verisine kaydedilemedi. Tekrar kaydet.");
+        return;
+      }
+
+    }catch(error){
+      status("Hata: "+error.message);
+      return;
+    }
+  }
+
+  input.value="";
+  status("Fotoğraf ve videolar başarıyla yüklendi!");
+}
+
+async function removeMedia(categoryId,index){
+  if(!confirm("Bu içeriği site galerisinden kaldırmak istiyor musun?"))return;
+
+  media[categoryId].splice(index,1);
+  renderMedia();
+
+  const saved=await saveData();
+
+  if(!saved){
+    status("Kaldırma işlemi kaydedilemedi. Tekrar kaydet.");
+  }else{
+    status("Galeriden kaldırıldı.");
+  }
+}
+
+renderSections();
 loadData();
 </script>
 </body>
