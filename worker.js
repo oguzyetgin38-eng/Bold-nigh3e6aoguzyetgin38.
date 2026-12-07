@@ -53,8 +53,8 @@ export default {
 
       if (
         !env.CLOUDINARY_CLOUD_NAME ||
-!env.CLOUDINARY_API_KEY ||
-!env.CLOUDINARY_API_SECRET
+        !env.CLOUDINARY_API_KEY ||
+        !env.CLOUDINARY_API_SECRET
       ) {
         return Response.json(
           { error: "Cloudinary ayarları eksik" },
